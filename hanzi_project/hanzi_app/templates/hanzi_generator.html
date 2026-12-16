@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <title>Công Cụ Luyện Viết Chữ Hán - Master (V91 - Thêm Mẫu Caro 1.2cm)</title>
+    <title>Công Cụ Luyện Viết Chữ Hán - Master (V93 - Caro 6mm Lấp Đầy Trang)</title>
     <style>
         /* ================= GIAO DIỆN CHUNG & LAYOUT ================= */
         body { 
@@ -90,7 +90,9 @@
                 padding: 12mm 15mm 15mm 15mm !important; page-break-after: always; 
             }
             .a4-page.no-margin {
-                padding: 3mm 0 0 0 !important;
+                padding: 0 !important;
+                display: flex !important;
+                flex-direction: column !important;
             }
             .a4-page:last-child { page-break-after: auto; }
             .no-print { display: none !important; }
@@ -102,12 +104,21 @@
             box-sizing: border-box; box-shadow: 0 4px 15px rgba(0,0,0,0.3);
         }
         .a4-page.no-margin {
-            padding: 3mm 0 0 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
         }
-        .a4-page.no-margin .header-title,
+        .a4-page.no-margin .header-title {
+            padding-top: 8mm;
+            padding-left: 10mm;
+            padding-right: 10mm;
+        }
         .a4-page.no-margin .student-info {
             padding-left: 10mm;
             padding-right: 10mm;
+        }
+        .a4-page.no-margin.no-header .tables-container {
+            margin: auto 0;
         }
 
         .watermark-layer { position: absolute; top: 0; left: 0; right: 0; bottom: 0; overflow: hidden; pointer-events: none; z-index: 100; }
@@ -122,22 +133,20 @@
         .tables-container { display: flex; flex-direction: column; width: 100%; position: relative; z-index: 1; }
         .page-number { position: absolute; bottom: 6mm; left: 0; width: 100%; text-align: center; font-size: 14px; font-family: "Times New Roman", serif; color: #333; z-index: 1;}
 
-        /* ================= MẪU 8: LƯỚI CARO 1.2CM ================= */
+        /* ================= MẪU 8: LƯỚI CARO Ô NHỎ 6MM (LẤP ĐẦY TRANG) ================= */
         .caro-table {
             border-collapse: collapse;
             margin: 0 auto;
             table-layout: fixed;
         }
         .caro-cell {
-            width: 12mm;
-            height: 12mm;
-            min-width: 12mm;
-            min-height: 12mm;
+            width: 6mm;
+            height: 6mm;
+            min-width: 6mm;
+            min-height: 6mm;
             border: 0.6pt solid #cccccc;
             box-sizing: border-box;
             padding: 0;
-            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" shape-rendering="geometricPrecision"><line x1="50%" y1="0" x2="50%" y2="100%" stroke="%23cccccc" stroke-width="0.8" stroke-linecap="butt"/><line x1="0" y1="50%" x2="100%" y2="50%" stroke="%23cccccc" stroke-width="0.8" stroke-linecap="butt"/></svg>');
-            background-size: 100% 100%;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
         }
@@ -322,19 +331,19 @@ Bài 1: AI小语，你好！</textarea>
                 </label>
             </div>
 
-            <!-- Tùy chọn riêng cho Mẫu 8: Caro 1.2cm -->
+            <!-- Tùy chọn riêng cho Mẫu 8: Caro -->
             <div id="block-caro-options" style="display:none;">
                 <div class="toggle-container">
                     <span class="toggle-label">Hiển thị tiêu đề & số trang</span>
                     <label class="switch">
-                        <input type="checkbox" id="showCaroHeader" checked onchange="autoUpdate()">
+                        <input type="checkbox" id="showCaroHeader" onchange="autoUpdate()">
                         <span class="slider"></span>
                     </label>
                 </div>
                 <div class="toggle-container">
                     <span class="toggle-label">Chừa lề giấy (Tắt để in full)</span>
                     <label class="switch">
-                        <input type="checkbox" id="showCaroMargin" checked onchange="autoUpdate()">
+                        <input type="checkbox" id="showCaroMargin" onchange="autoUpdate()">
                         <span class="slider"></span>
                     </label>
                 </div>
@@ -874,7 +883,7 @@ Bài 1: AI小语，你好！</textarea>
                 const useMargin = options.showMargin !== undefined ? options.showMargin : true;
 
                 const page = document.createElement('div');
-                page.className = 'a4-page' + (useMargin ? '' : ' no-margin');
+                page.className = 'a4-page' + (useMargin ? '' : ' no-margin') + (useHeader ? '' : ' no-header');
                 page.style.setProperty('--wm-opacity', wmOpacityInput);
                 page.innerHTML = `
                     <div class="watermark-layer"></div>
@@ -882,7 +891,7 @@ Bài 1: AI小语，你好！</textarea>
                     <div class="header-title">${titleHtml}</div>
                     <div class="student-info">
                         <span>姓名：</span>
-                        <span>年        月        日</span>
+                        <span>年&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;月&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;日</span>
                     </div>` : ''}
                     <div class="tables-container"></div>
                     ${useHeader ? `<div class="page-number">- ${idx} -</div>` : ''}
@@ -956,9 +965,9 @@ Bài 1: AI小语，你好！</textarea>
             }
             else if (template === '8') {
                 const targetPages = parseInt(document.getElementById('numPages').value) || 1;
-                // Có lề (180mm): 15 cột x 12mm = 180mm | Không lề (210mm): 17 cột x 12mm = 204mm
-                const cols = showCaroMargin ? 15 : 17;
-                const bottomLimit = showCaroHeader ? 35 : (showCaroMargin ? 50 : 12);
+                // Ô nhỏ 6mm: Có lề = 30 cột (180mm) | Không lề = 35 cột (210mm - phủ kín 100% chiều ngang A4)
+                const cols = showCaroMargin ? 30 : 35;
+                const bottomLimit = showCaroHeader ? 35 : (showCaroMargin ? 45 : 2);
 
                 function buildCaroPage(container, pageEl) {
                     const table = document.createElement('table');
@@ -968,13 +977,14 @@ Bài 1: AI小语，你好！</textarea>
                     container.appendChild(table);
 
                     const pageBottom = pageEl.getBoundingClientRect().bottom - bottomLimit;
+                    let rowHtml = '';
+                    for (let c = 0; c < cols; c++) {
+                        rowHtml += '<td class="caro-cell"></td>';
+                    }
+
                     while (true) {
                         const tr = document.createElement('tr');
-                        let cellsHtml = '';
-                        for (let c = 0; c < cols; c++) {
-                            cellsHtml += '<td class="caro-cell"></td>';
-                        }
-                        tr.innerHTML = cellsHtml;
+                        tr.innerHTML = rowHtml;
                         tbody.appendChild(tr);
 
                         if (table.getBoundingClientRect().bottom > pageBottom) {
