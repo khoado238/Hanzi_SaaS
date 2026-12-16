@@ -2,8 +2,7 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <title>Công Cụ Luyện Viết Chữ Hán - Master (V92 - Caro 1.2cm Full A4/A5)</title>
-    <style id="dynamicPageStyle">@page { size: A4; margin: 0; }</style>
+    <title>Công Cụ Luyện Viết Chữ Hán - Master (V91 - Thêm Mẫu Caro 1.2cm)</title>
     <style>
         /* ================= GIAO DIỆN CHUNG & LAYOUT ================= */
         body { 
@@ -79,6 +78,7 @@
         /* ================= KHU VỰC XEM TRƯỚC (BÊN PHẢI) ================= */
         .right-panel { flex: 1; padding: 30px 20px; overflow-y: auto; overflow-x: auto; display: flex; flex-direction: column; align-items: center; }
 
+        @page { size: A4; margin: 0; } 
         @media print {
             body { display: block; background: white; height: auto; overflow: visible; }
             .left-panel { display: none !important; } 
@@ -89,14 +89,8 @@
                 min-height: 297mm !important; flex-shrink: 0 !important;
                 padding: 12mm 15mm 15mm 15mm !important; page-break-after: always; 
             }
-            .a4-page.paper-a5 {
-                width: 148mm !important; height: 210mm !important;
-                min-height: 210mm !important;
-                padding: 10mm 10mm 12mm 10mm !important;
-            }
             .a4-page.no-margin {
-                padding: 0 !important;
-                overflow: hidden !important;
+                padding: 3mm 0 0 0 !important;
             }
             .a4-page:last-child { page-break-after: auto; }
             .no-print { display: none !important; }
@@ -107,19 +101,10 @@
             background: white; margin-bottom: 30px; padding: 12mm 15mm 15mm 15mm; 
             box-sizing: border-box; box-shadow: 0 4px 15px rgba(0,0,0,0.3);
         }
-        .a4-page.paper-a5 {
-            width: 148mm; height: 210mm; min-height: 210mm;
-            padding: 10mm 10mm 12mm 10mm;
-        }
         .a4-page.no-margin {
-            padding: 0;
-            overflow: hidden;
+            padding: 3mm 0 0 0;
         }
-        .a4-page.no-margin .header-title {
-            padding-top: 8mm;
-            padding-left: 10mm;
-            padding-right: 10mm;
-        }
+        .a4-page.no-margin .header-title,
         .a4-page.no-margin .student-info {
             padding-left: 10mm;
             padding-right: 10mm;
@@ -143,14 +128,9 @@
             margin: 0 auto;
             table-layout: fixed;
         }
-        .caro-table.full-bleed {
-            margin: 0;
-        }
         .caro-cell {
             width: 12mm;
             height: 12mm;
-            min-width: 12mm;
-            min-height: 12mm;
             border: 0.75pt solid #999;
             box-sizing: border-box;
             padding: 0;
@@ -287,7 +267,7 @@
                     <option value="5">Mẫu 5: Trang lưới trắng</option>
                     <option value="6">Mẫu 6: Luyện Bộ thủ (4 cột: Bộ | Pinyin | Tên | Nghĩa)</option>
                     <option value="7">Mẫu 7: Luyện Nét Cơ Bản (Nét | Tên Nét)</option>
-                    <option value="8" selected>Mẫu 8: Lưới Caro 1.2cm (In full A4/A5)</option>
+                    <option value="8" selected>Mẫu 8: Lưới Caro 1.2cm (In full trang)</option>
                 </select>
             </div>
             
@@ -340,24 +320,17 @@ Bài 1: AI小语，你好！</textarea>
 
             <!-- Tùy chọn riêng cho Mẫu 8: Caro 1.2cm -->
             <div id="block-caro-options" style="display:none;">
-                <div class="input-group">
-                    <label>Khổ giấy in</label>
-                    <select id="caroPaperSize" onchange="autoUpdate()">
-                        <option value="A4" selected>Khổ A4 (210mm × 297mm)</option>
-                        <option value="A5">Khổ A5 (148mm × 210mm)</option>
-                    </select>
-                </div>
                 <div class="toggle-container">
                     <span class="toggle-label">Hiển thị tiêu đề & số trang</span>
                     <label class="switch">
-                        <input type="checkbox" id="showCaroHeader" onchange="autoUpdate()">
+                        <input type="checkbox" id="showCaroHeader" checked onchange="autoUpdate()">
                         <span class="slider"></span>
                     </label>
                 </div>
                 <div class="toggle-container">
                     <span class="toggle-label">Chừa lề giấy (Tắt để in full)</span>
                     <label class="switch">
-                        <input type="checkbox" id="showCaroMargin" onchange="autoUpdate()">
+                        <input type="checkbox" id="showCaroMargin" checked onchange="autoUpdate()">
                         <span class="slider"></span>
                     </label>
                 </div>
@@ -869,13 +842,8 @@ Bài 1: AI小语，你好！</textarea>
             const wmOpacityInput = document.getElementById('wmOpacity').value || 0.035; 
             const showPinyinBox = document.getElementById('showPinyinBox').checked;
 
-            const caroPaperSize = document.getElementById('caroPaperSize').value;
             const showCaroHeader = document.getElementById('showCaroHeader').checked;
             const showCaroMargin = document.getElementById('showCaroMargin').checked;
-
-            // Cập nhật khổ giấy @page tự động cho hộp thoại in
-            const activePaper = (template === '8' && caroPaperSize === 'A5') ? 'A5' : 'A4';
-            document.getElementById('dynamicPageStyle').textContent = `@page { size: ${activePaper}; margin: 0; }`;
 
             let allChars = [];
             let validVocabs = [];
@@ -900,10 +868,9 @@ Bài 1: AI小语，你好！</textarea>
             function createPageElement(idx, options = {}) {
                 const useHeader = options.showHeader !== undefined ? options.showHeader : true;
                 const useMargin = options.showMargin !== undefined ? options.showMargin : true;
-                const paper = options.paperSize || 'A4';
 
                 const page = document.createElement('div');
-                page.className = 'a4-page' + (paper === 'A5' ? ' paper-a5' : '') + (useMargin ? '' : ' no-margin');
+                page.className = 'a4-page' + (useMargin ? '' : ' no-margin');
                 page.style.setProperty('--wm-opacity', wmOpacityInput);
                 page.innerHTML = `
                     <div class="watermark-layer"></div>
@@ -911,7 +878,7 @@ Bài 1: AI小语，你好！</textarea>
                     <div class="header-title">${titleHtml}</div>
                     <div class="student-info">
                         <span>姓名：</span>
-                        <span>年&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;月&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;日</span>
+                        <span>年        月        日</span>
                     </div>` : ''}
                     <div class="tables-container"></div>
                     ${useHeader ? `<div class="page-number">- ${idx} -</div>` : ''}
@@ -920,7 +887,7 @@ Bài 1: AI小语，你好！</textarea>
             }
 
             let pageNum = 1;
-            let pageOpts = (template === '8') ? { showHeader: showCaroHeader, showMargin: showCaroMargin, paperSize: caroPaperSize } : {};
+            let pageOpts = (template === '8') ? { showHeader: showCaroHeader, showMargin: showCaroMargin } : {};
             let currentPage = createPageElement(pageNum, pageOpts);
             outputContainer.appendChild(currentPage);
             let tablesContainer = currentPage.querySelector('.tables-container');
@@ -985,22 +952,18 @@ Bài 1: AI小语，你好！</textarea>
             }
             else if (template === '8') {
                 const targetPages = parseInt(document.getElementById('numPages').value) || 1;
-                const pageW = (caroPaperSize === 'A5') ? 148 : 210;
-                const marginH = (caroPaperSize === 'A5') ? 20 : 30; // Lề trái + phải khi bật chừa lề
-
-                // Tắt lề giấy: làm tròn LÊN để phủ kín 100% mép giấy (overflow: hidden sẽ cắt gọn)
-                const cols = showCaroMargin ? Math.floor((pageW - marginH) / 12) : Math.ceil(pageW / 12);
+                // Có lề (180mm): 15 cột x 12mm = 180mm | Không lề (210mm): 17 cột x 12mm = 204mm
+                const cols = showCaroMargin ? 15 : 17;
+                const bottomLimit = showCaroHeader ? 35 : (showCaroMargin ? 50 : 12);
 
                 function buildCaroPage(container, pageEl) {
                     const table = document.createElement('table');
-                    table.className = 'caro-table' + (showCaroMargin ? '' : ' full-bleed');
+                    table.className = 'caro-table';
                     const tbody = document.createElement('tbody');
                     table.appendChild(tbody);
                     container.appendChild(table);
 
-                    const pageBottom = pageEl.getBoundingClientRect().bottom;
-                    const bottomLimit = showCaroHeader ? 35 : (showCaroMargin ? 45 : 0);
-
+                    const pageBottom = pageEl.getBoundingClientRect().bottom - bottomLimit;
                     while (true) {
                         const tr = document.createElement('tr');
                         let cellsHtml = '';
@@ -1010,17 +973,9 @@ Bài 1: AI小语，你好！</textarea>
                         tr.innerHTML = cellsHtml;
                         tbody.appendChild(tr);
 
-                        const tableBottom = table.getBoundingClientRect().bottom;
-                        if (showCaroMargin || showCaroHeader) {
-                            if (tableBottom > pageBottom - bottomLimit) {
-                                tbody.removeChild(tr);
-                                break;
-                            }
-                        } else {
-                            // Full tràn viền: dừng ngay khi đã phủ kín hoặc vượt qua mép dưới
-                            if (tableBottom >= pageBottom) {
-                                break;
-                            }
+                        if (table.getBoundingClientRect().bottom > pageBottom) {
+                            tbody.removeChild(tr);
+                            break;
                         }
                     }
                 }
