@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <title>Công Cụ Luyện Viết Chữ Hán - Master (V90 - Fix Giao Diện Mẫu 5)</title>
+    <title>Công Cụ Luyện Viết Chữ Hán - Master (V91 - Thêm Mẫu Caro 1.2cm)</title>
     <style>
         /* ================= GIAO DIỆN CHUNG & LAYOUT ================= */
         body { 
@@ -89,6 +89,9 @@
                 min-height: 297mm !important; flex-shrink: 0 !important;
                 padding: 12mm 15mm 15mm 15mm !important; page-break-after: always; 
             }
+            .a4-page.no-margin {
+                padding: 3mm 0 0 0 !important;
+            }
             .a4-page:last-child { page-break-after: auto; }
             .no-print { display: none !important; }
         }
@@ -97,6 +100,14 @@
             display: block; position: relative; width: 210mm; height: 297mm; min-height: 297mm; flex-shrink: 0;    
             background: white; margin-bottom: 30px; padding: 12mm 15mm 15mm 15mm; 
             box-sizing: border-box; box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        .a4-page.no-margin {
+            padding: 3mm 0 0 0;
+        }
+        .a4-page.no-margin .header-title,
+        .a4-page.no-margin .student-info {
+            padding-left: 10mm;
+            padding-right: 10mm;
         }
 
         .watermark-layer { position: absolute; top: 0; left: 0; right: 0; bottom: 0; overflow: hidden; pointer-events: none; z-index: 100; }
@@ -110,6 +121,22 @@
         .student-info { display: flex; justify-content: space-between; font-size: 17px; font-family: "KaiTi", "Kaiti SC", STKaiti, serif; margin-bottom: 12px; padding: 0 4px; font-weight: bold; position: relative; z-index: 1; border-bottom: 2px solid #e0e0e0; padding-bottom: 5px;}
         .tables-container { display: flex; flex-direction: column; width: 100%; position: relative; z-index: 1; }
         .page-number { position: absolute; bottom: 6mm; left: 0; width: 100%; text-align: center; font-size: 14px; font-family: "Times New Roman", serif; color: #333; z-index: 1;}
+
+        /* ================= MẪU 8: LƯỚI CARO 1.2CM ================= */
+        .caro-table {
+            border-collapse: collapse;
+            margin: 0 auto;
+            table-layout: fixed;
+        }
+        .caro-cell {
+            width: 12mm;
+            height: 12mm;
+            border: 0.75pt solid #999;
+            box-sizing: border-box;
+            padding: 0;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
 
         /* ================= CẤU TRÚC BLOCK TỪ VỰNG ================= */
         .vocab-block { display: flex; flex-direction: column; position: relative; page-break-inside: avoid; }
@@ -239,11 +266,12 @@
                     <option value="4">Mẫu 4: Luyện viết Câu / Đoạn văn</option>
                     <option value="5">Mẫu 5: Trang lưới trắng</option>
                     <option value="6">Mẫu 6: Luyện Bộ thủ (4 cột: Bộ | Pinyin | Tên | Nghĩa)</option>
-                    <option value="7" selected>Mẫu 7: Luyện Nét Cơ Bản (Nét | Tên Nét)</option>
+                    <option value="7">Mẫu 7: Luyện Nét Cơ Bản (Nét | Tên Nét)</option>
+                    <option value="8" selected>Mẫu 8: Lưới Caro 1.2cm (In full trang)</option>
                 </select>
             </div>
             
-            <div class="input-group">
+            <div class="input-group" id="block-lessonTitle">
                 <label>Tên bài học</label>
                 <textarea id="lessonTitle" rows="2" oninput="autoUpdate()">第一课、
 Bài 1: AI小语，你好！</textarea>
@@ -269,7 +297,7 @@ Bài 1: AI小语，你好！</textarea>
             </div>
 
             <div id="block-numPages" class="input-group" style="display:none;">
-                <label>Số trang trắng cần tạo:</label>
+                <label>Số trang cần tạo:</label>
                 <input type="number" id="numPages" value="1" min="1" max="50" oninput="autoUpdate()">
             </div>
         </div>
@@ -282,12 +310,30 @@ Bài 1: AI小语，你好！</textarea>
                 <input type="number" id="numRows" value="2" min="1" max="50" oninput="autoUpdate()">
             </div>
 
-            <div class="toggle-container">
+            <div class="toggle-container" id="block-pinyin-toggle">
                 <span class="toggle-label">Hiển thị lưới Pinyin</span>
                 <label class="switch">
                     <input type="checkbox" id="showPinyinBox" checked onchange="autoUpdate()">
                     <span class="slider"></span>
                 </label>
+            </div>
+
+            <!-- Tùy chọn riêng cho Mẫu 8: Caro 1.2cm -->
+            <div id="block-caro-options" style="display:none;">
+                <div class="toggle-container">
+                    <span class="toggle-label">Hiển thị tiêu đề & số trang</span>
+                    <label class="switch">
+                        <input type="checkbox" id="showCaroHeader" checked onchange="autoUpdate()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-container">
+                    <span class="toggle-label">Chừa lề giấy (Tắt để in full)</span>
+                    <label class="switch">
+                        <input type="checkbox" id="showCaroMargin" checked onchange="autoUpdate()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
             </div>
 
             <div class="input-group">
@@ -317,7 +363,7 @@ Bài 1: AI小语，你好！</textarea>
 <script>
     const hanziCache = {};
     let updateTimer = null; 
-    let currentTemplate = '7';
+    let currentTemplate = '8';
 
     const demoRadicals = `亻\trén\tnhân (nhân đứng)\tngười
 氵\tshuǐ\tthuỷ (ba chấm thuỷ)\tnước
@@ -329,7 +375,7 @@ Bài 1: AI小语，你好！</textarea>
 丨\tNét sổ thẳng
 丶	Nét chấm
 丿\tNét phẩy
-乀	Nét mác
+乀\tNét mác
 亅\tNét sổ móc`;
 
     document.getElementById('vocabList').addEventListener('keydown', function(e) {
@@ -351,13 +397,12 @@ Bài 1: AI小语，你好！</textarea>
         
         document.getElementById('block-vocab').style.display = (['1','2','3','6','7'].includes(type)) ? 'block' : 'none';
         document.getElementById('block-paragraph').style.display = (type === '4') ? 'block' : 'none';
-        document.getElementById('block-numPages').style.display = (type === '5') ? 'block' : 'none';
+        document.getElementById('block-numPages').style.display = (['5','8'].includes(type)) ? 'block' : 'none';
         
-        // CẬP NHẬT: Luôn hiện tùy chỉnh hiển thị để có thể bật/tắt ô Pinyin
         document.getElementById('block-display-options').style.display = 'block';
-        
-        // CẬP NHẬT: Chỉ ẩn duy nhất bộ đếm "Số hàng tập viết" nếu là Mẫu 5
-        document.getElementById('block-numRows').style.display = (type === '5') ? 'none' : 'block';
+        document.getElementById('block-numRows').style.display = (['5','8'].includes(type)) ? 'none' : 'block';
+        document.getElementById('block-pinyin-toggle').style.display = (type === '8') ? 'none' : 'flex';
+        document.getElementById('block-caro-options').style.display = (type === '8') ? 'block' : 'none';
         
         const hint = document.getElementById('vocabHint');
         
@@ -797,6 +842,9 @@ Bài 1: AI小语，你好！</textarea>
             const wmOpacityInput = document.getElementById('wmOpacity').value || 0.035; 
             const showPinyinBox = document.getElementById('showPinyinBox').checked;
 
+            const showCaroHeader = document.getElementById('showCaroHeader').checked;
+            const showCaroMargin = document.getElementById('showCaroMargin').checked;
+
             let allChars = [];
             let validVocabs = [];
             
@@ -817,25 +865,30 @@ Bài 1: AI小语，你好！</textarea>
             const outputContainer = document.getElementById('outputContainer');
             outputContainer.innerHTML = '';
 
-            function createPageElement(idx) {
+            function createPageElement(idx, options = {}) {
+                const useHeader = options.showHeader !== undefined ? options.showHeader : true;
+                const useMargin = options.showMargin !== undefined ? options.showMargin : true;
+
                 const page = document.createElement('div');
-                page.className = 'a4-page';
+                page.className = 'a4-page' + (useMargin ? '' : ' no-margin');
                 page.style.setProperty('--wm-opacity', wmOpacityInput);
                 page.innerHTML = `
                     <div class="watermark-layer"></div>
+                    ${useHeader ? `
                     <div class="header-title">${titleHtml}</div>
                     <div class="student-info">
                         <span>姓名：</span>
-                        <span>年&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;月&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;日</span>
-                    </div>
+                        <span>年        月        日</span>
+                    </div>` : ''}
                     <div class="tables-container"></div>
-                    <div class="page-number">- ${idx} -</div>
+                    ${useHeader ? `<div class="page-number">- ${idx} -</div>` : ''}
                 `;
                 return page;
             }
 
             let pageNum = 1;
-            let currentPage = createPageElement(pageNum);
+            let pageOpts = (template === '8') ? { showHeader: showCaroHeader, showMargin: showCaroMargin } : {};
+            let currentPage = createPageElement(pageNum, pageOpts);
             outputContainer.appendChild(currentPage);
             let tablesContainer = currentPage.querySelector('.tables-container');
 
@@ -847,7 +900,7 @@ Bài 1: AI小语，你好！</textarea>
                 if (tablesRect.bottom > pageRect.bottom - 30 && tablesContainer.children.length > 1) {
                     tablesContainer.removeChild(node);
                     pageNum++;
-                    currentPage = createPageElement(pageNum);
+                    currentPage = createPageElement(pageNum, pageOpts);
                     outputContainer.appendChild(currentPage);
                     tablesContainer = currentPage.querySelector('.tables-container');
                     tablesContainer.appendChild(node);
@@ -895,6 +948,45 @@ Bài 1: AI小语，你好！</textarea>
                             tablesContainer.appendChild(node); 
                         }
                     }
+                }
+            }
+            else if (template === '8') {
+                const targetPages = parseInt(document.getElementById('numPages').value) || 1;
+                // Có lề (180mm): 15 cột x 12mm = 180mm | Không lề (210mm): 17 cột x 12mm = 204mm
+                const cols = showCaroMargin ? 15 : 17;
+                const bottomLimit = showCaroHeader ? 35 : (showCaroMargin ? 50 : 12);
+
+                function buildCaroPage(container, pageEl) {
+                    const table = document.createElement('table');
+                    table.className = 'caro-table';
+                    const tbody = document.createElement('tbody');
+                    table.appendChild(tbody);
+                    container.appendChild(table);
+
+                    const pageBottom = pageEl.getBoundingClientRect().bottom - bottomLimit;
+                    while (true) {
+                        const tr = document.createElement('tr');
+                        let cellsHtml = '';
+                        for (let c = 0; c < cols; c++) {
+                            cellsHtml += '<td class="caro-cell"></td>';
+                        }
+                        tr.innerHTML = cellsHtml;
+                        tbody.appendChild(tr);
+
+                        if (table.getBoundingClientRect().bottom > pageBottom) {
+                            tbody.removeChild(tr);
+                            break;
+                        }
+                    }
+                }
+
+                for (let p = 1; p <= targetPages; p++) {
+                    if (p > 1) {
+                        currentPage = createPageElement(p, pageOpts);
+                        outputContainer.appendChild(currentPage);
+                        tablesContainer = currentPage.querySelector('.tables-container');
+                    }
+                    buildCaroPage(tablesContainer, currentPage);
                 }
             }
             else if (template === '4') {
