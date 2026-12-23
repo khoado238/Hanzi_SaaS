@@ -2,11 +2,14 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <title>Công Cụ Luyện Viết Chữ Hán - Master (V93 - Caro 6mm Lấp Đầy Trang)</title>
+    <title>Công Cụ Luyện Viết Chữ Hán - Master (V94 - Caro 1cm & Dòng Kẻ 1cm Full A4)</title>
     <style>
         /* ================= GIAO DIỆN CHUNG & LAYOUT ================= */
+        html, body {
+            margin: 0; padding: 0;
+        }
         body { 
-            font-family: 'Segoe UI', Arial, sans-serif; margin: 0; padding: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
             display: flex; height: 100vh; overflow: hidden; background-color: #525659;
         }
         
@@ -78,23 +81,27 @@
         /* ================= KHU VỰC XEM TRƯỚC (BÊN PHẢI) ================= */
         .right-panel { flex: 1; padding: 30px 20px; overflow-y: auto; overflow-x: auto; display: flex; flex-direction: column; align-items: center; }
 
-        @page { size: A4; margin: 0; } 
+        @page { size: 210mm 297mm; margin: 0mm !important; } 
         @media print {
-            body { display: block; background: white; height: auto; overflow: visible; }
+            html, body { 
+                display: block !important; background: white !important; 
+                width: 210mm !important; height: auto !important; 
+                margin: 0 !important; padding: 0 !important; overflow: visible !important; 
+            }
             .left-panel { display: none !important; } 
-            .right-panel { padding: 0; display: block; }
+            .right-panel { padding: 0 !important; margin: 0 !important; display: block !important; width: 210mm !important; overflow: visible !important; }
             .a4-page { 
                 box-shadow: none !important; margin: 0 !important; 
                 width: 210mm !important; height: 297mm !important; 
-                min-height: 297mm !important; flex-shrink: 0 !important;
-                padding: 12mm 15mm 15mm 15mm !important; page-break-after: always; 
+                min-height: 297mm !important; max-height: 297mm !important;
+                flex-shrink: 0 !important; overflow: hidden !important;
+                padding: 12mm 15mm 15mm 15mm !important; 
+                page-break-after: always; break-after: page;
             }
             .a4-page.no-margin {
                 padding: 0 !important;
-                display: flex !important;
-                flex-direction: column !important;
             }
-            .a4-page:last-child { page-break-after: auto; }
+            .a4-page:last-child { page-break-after: auto; break-after: auto; }
             .no-print { display: none !important; }
         }
         
@@ -102,11 +109,10 @@
             display: block; position: relative; width: 210mm; height: 297mm; min-height: 297mm; flex-shrink: 0;    
             background: white; margin-bottom: 30px; padding: 12mm 15mm 15mm 15mm; 
             box-sizing: border-box; box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            overflow: hidden;
         }
         .a4-page.no-margin {
             padding: 0;
-            display: flex;
-            flex-direction: column;
         }
         .a4-page.no-margin .header-title {
             padding-top: 8mm;
@@ -116,9 +122,6 @@
         .a4-page.no-margin .student-info {
             padding-left: 10mm;
             padding-right: 10mm;
-        }
-        .a4-page.no-margin.no-header .tables-container {
-            margin: auto 0;
         }
 
         .watermark-layer { position: absolute; top: 0; left: 0; right: 0; bottom: 0; overflow: hidden; pointer-events: none; z-index: 100; }
@@ -133,20 +136,10 @@
         .tables-container { display: flex; flex-direction: column; width: 100%; position: relative; z-index: 1; }
         .page-number { position: absolute; bottom: 6mm; left: 0; width: 100%; text-align: center; font-size: 14px; font-family: "Times New Roman", serif; color: #333; z-index: 1;}
 
-        /* ================= MẪU 8: LƯỚI CARO Ô NHỎ 6MM (LẤP ĐẦY TRANG) ================= */
-        .caro-table {
-            border-collapse: collapse;
+        /* ================= MẪU 8 & 9: SVG FULL TRANG ================= */
+        .full-grid-svg {
+            display: block;
             margin: 0 auto;
-            table-layout: fixed;
-        }
-        .caro-cell {
-            width: 6mm;
-            height: 6mm;
-            min-width: 6mm;
-            min-height: 6mm;
-            border: 0.6pt solid #cccccc;
-            box-sizing: border-box;
-            padding: 0;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
         }
@@ -280,7 +273,8 @@
                     <option value="5">Mẫu 5: Trang lưới trắng</option>
                     <option value="6">Mẫu 6: Luyện Bộ thủ (4 cột: Bộ | Pinyin | Tên | Nghĩa)</option>
                     <option value="7">Mẫu 7: Luyện Nét Cơ Bản (Nét | Tên Nét)</option>
-                    <option value="8" selected>Mẫu 8: Lưới Caro 1.2cm (In full trang)</option>
+                    <option value="8" selected>Mẫu 8: Lưới Caro 1cm (4 ô nhỏ 5mm)</option>
+                    <option value="9">Mẫu 9: Dòng Kẻ Ngang 1cm</option>
                 </select>
             </div>
             
@@ -331,7 +325,7 @@ Bài 1: AI小语，你好！</textarea>
                 </label>
             </div>
 
-            <!-- Tùy chọn riêng cho Mẫu 8: Caro -->
+            <!-- Tùy chọn riêng cho Mẫu 8 (Caro 1cm) & Mẫu 9 (Dòng kẻ 1cm) -->
             <div id="block-caro-options" style="display:none;">
                 <div class="toggle-container">
                     <span class="toggle-label">Hiển thị tiêu đề & số trang</span>
@@ -407,15 +401,16 @@ Bài 1: AI小语，你好！</textarea>
         const labelNumRows = document.getElementById('label-numRows');
         const inputNumRows = document.getElementById('numRows');
         const vocabList = document.getElementById('vocabList');
+        const isFullGridMode = ['8', '9'].includes(type);
         
         document.getElementById('block-vocab').style.display = (['1','2','3','6','7'].includes(type)) ? 'block' : 'none';
         document.getElementById('block-paragraph').style.display = (type === '4') ? 'block' : 'none';
-        document.getElementById('block-numPages').style.display = (['5','8'].includes(type)) ? 'block' : 'none';
+        document.getElementById('block-numPages').style.display = (['5','8','9'].includes(type)) ? 'block' : 'none';
         
         document.getElementById('block-display-options').style.display = 'block';
-        document.getElementById('block-numRows').style.display = (['5','8'].includes(type)) ? 'none' : 'block';
-        document.getElementById('block-pinyin-toggle').style.display = (type === '8') ? 'none' : 'flex';
-        document.getElementById('block-caro-options').style.display = (type === '8') ? 'block' : 'none';
+        document.getElementById('block-numRows').style.display = (['5','8','9'].includes(type)) ? 'none' : 'block';
+        document.getElementById('block-pinyin-toggle').style.display = isFullGridMode ? 'none' : 'flex';
+        document.getElementById('block-caro-options').style.display = isFullGridMode ? 'block' : 'none';
         
         const hint = document.getElementById('vocabHint');
         
@@ -494,6 +489,48 @@ Bài 1: AI小语，你好！</textarea>
         }
         html += `</div>`;
         return html;
+    }
+
+    // MẪU 8: Tạo SVG lưới Caro 1cm (mỗi ô gồm 4 ô nhỏ 5mm × 5mm, đồng màu #cccccc)
+    function createCaro1cmSvg(widthMm, heightMm, isFullBleed) {
+        const strokeColor = '#cccccc';
+        const strokeW = 0.22; // ~0.6pt sắc nét chuẩn PDF
+        let lines = '';
+
+        if (isFullBleed) {
+            // Phủ kín 100% chiều ngang 210mm (42 ô 5mm = 21 ô 1cm) và chiều dọc đến sát mép giấy
+            for (let x = 0; x <= widthMm; x += 5) {
+                lines += `<line x1="${x}" y1="0" x2="${x}" y2="${heightMm}" stroke="${strokeColor}" stroke-width="${strokeW}" />`;
+            }
+            for (let y = 0; y <= heightMm; y += 5) {
+                lines += `<line x1="0" y1="${y}" x2="${widthMm}" y2="${y}" stroke="${strokeColor}" stroke-width="${strokeW}" />`;
+            }
+        } else {
+            // Có lề giấy: vẽ khung ngoài khép kín gọn đẹp và các đường chia 5mm bên trong
+            const half = strokeW / 2;
+            lines += `<rect x="${half}" y="${half}" width="${widthMm - strokeW}" height="${heightMm - strokeW}" fill="none" stroke="${strokeColor}" stroke-width="${strokeW}" />`;
+            for (let x = 5; x < widthMm; x += 5) {
+                lines += `<line x1="${x}" y1="0" x2="${x}" y2="${heightMm}" stroke="${strokeColor}" stroke-width="${strokeW}" />`;
+            }
+            for (let y = 5; y < heightMm; y += 5) {
+                lines += `<line x1="0" y1="${y}" x2="${widthMm}" y2="${y}" stroke="${strokeColor}" stroke-width="${strokeW}" />`;
+            }
+        }
+
+        return `<svg class="full-grid-svg" xmlns="http://www.w3.org/2000/svg" width="${widthMm}mm" height="${heightMm}mm" viewBox="0 0 ${widthMm} ${heightMm}" shape-rendering="geometricPrecision">${lines}</svg>`;
+    }
+
+    // MẪU 9: Tạo SVG giấy dòng kẻ ngang cách nhau đúng 1cm (10mm)
+    function createLined1cmSvg(widthMm, heightMm) {
+        const strokeColor = '#cccccc';
+        const strokeW = 0.25;
+        let lines = '';
+
+        for (let y = 10; y <= heightMm; y += 10) {
+            lines += `<line x1="0" y1="${y}" x2="${widthMm}" y2="${y}" stroke="${strokeColor}" stroke-width="${strokeW}" />`;
+        }
+
+        return `<svg class="full-grid-svg" xmlns="http://www.w3.org/2000/svg" width="${widthMm}mm" height="${heightMm}mm" viewBox="0 0 ${widthMm} ${heightMm}" shape-rendering="geometricPrecision">${lines}</svg>`;
     }
 
     function generateStrokeTemplateHTML(line, index, numRows, showPinyinBox) {
@@ -883,7 +920,7 @@ Bài 1: AI小语，你好！</textarea>
                 const useMargin = options.showMargin !== undefined ? options.showMargin : true;
 
                 const page = document.createElement('div');
-                page.className = 'a4-page' + (useMargin ? '' : ' no-margin') + (useHeader ? '' : ' no-header');
+                page.className = 'a4-page' + (useMargin ? '' : ' no-margin');
                 page.style.setProperty('--wm-opacity', wmOpacityInput);
                 page.innerHTML = `
                     <div class="watermark-layer"></div>
@@ -891,7 +928,7 @@ Bài 1: AI小语，你好！</textarea>
                     <div class="header-title">${titleHtml}</div>
                     <div class="student-info">
                         <span>姓名：</span>
-                        <span>年&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;月&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;日</span>
+                        <span>年        月        日</span>
                     </div>` : ''}
                     <div class="tables-container"></div>
                     ${useHeader ? `<div class="page-number">- ${idx} -</div>` : ''}
@@ -900,7 +937,7 @@ Bài 1: AI小语，你好！</textarea>
             }
 
             let pageNum = 1;
-            let pageOpts = (template === '8') ? { showHeader: showCaroHeader, showMargin: showCaroMargin } : {};
+            let pageOpts = ['8', '9'].includes(template) ? { showHeader: showCaroHeader, showMargin: showCaroMargin } : {};
             let currentPage = createPageElement(pageNum, pageOpts);
             outputContainer.appendChild(currentPage);
             let tablesContainer = currentPage.querySelector('.tables-container');
@@ -963,35 +1000,28 @@ Bài 1: AI小语，你好！</textarea>
                     }
                 }
             }
-            else if (template === '8') {
+            else if (['8', '9'].includes(template)) {
                 const targetPages = parseInt(document.getElementById('numPages').value) || 1;
-                // Ô nhỏ 6mm: Có lề = 30 cột (180mm) | Không lề = 35 cột (210mm - phủ kín 100% chiều ngang A4)
-                const cols = showCaroMargin ? 30 : 35;
-                const bottomLimit = showCaroHeader ? 35 : (showCaroMargin ? 45 : 2);
+                const widthMm = showCaroMargin ? 180 : 210;
 
-                function buildCaroPage(container, pageEl) {
-                    const table = document.createElement('table');
-                    table.className = 'caro-table';
-                    const tbody = document.createElement('tbody');
-                    table.appendChild(tbody);
-                    container.appendChild(table);
+                function buildFullSvgPage(container, pageEl) {
+                    const pageRect = pageEl.getBoundingClientRect();
+                    const mmPerPx = 210 / pageRect.width;
+                    let heightMm;
 
-                    const pageBottom = pageEl.getBoundingClientRect().bottom - bottomLimit;
-                    let rowHtml = '';
-                    for (let c = 0; c < cols; c++) {
-                        rowHtml += '<td class="caro-cell"></td>';
+                    if (!showCaroMargin && !showCaroHeader) {
+                        // In full tràn viền 100% tờ A4
+                        heightMm = 297;
+                    } else {
+                        const containerTop = container.getBoundingClientRect().top;
+                        const bottomReserveMm = showCaroHeader ? 16 : (showCaroMargin ? 15 : 0);
+                        const rawHeightMm = (pageRect.bottom - containerTop) * mmPerPx - bottomReserveMm;
+                        heightMm = Math.max(10, Math.floor(rawHeightMm / 10) * 10);
                     }
 
-                    while (true) {
-                        const tr = document.createElement('tr');
-                        tr.innerHTML = rowHtml;
-                        tbody.appendChild(tr);
-
-                        if (table.getBoundingClientRect().bottom > pageBottom) {
-                            tbody.removeChild(tr);
-                            break;
-                        }
-                    }
+                    container.innerHTML = (template === '8')
+                        ? createCaro1cmSvg(widthMm, heightMm, !showCaroMargin)
+                        : createLined1cmSvg(widthMm, heightMm);
                 }
 
                 for (let p = 1; p <= targetPages; p++) {
@@ -1000,7 +1030,7 @@ Bài 1: AI小语，你好！</textarea>
                         outputContainer.appendChild(currentPage);
                         tablesContainer = currentPage.querySelector('.tables-container');
                     }
-                    buildCaroPage(tablesContainer, currentPage);
+                    buildFullSvgPage(tablesContainer, currentPage);
                 }
             }
             else if (template === '4') {
